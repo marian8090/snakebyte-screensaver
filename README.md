@@ -28,7 +28,7 @@ The settings window tells you if another screensaver would start first.
 
     omarchy-shell snakebyte start | stop | settings | status
 
-Any key, click, scroll or pointer movement ends it. It does not start by itself while "stay awake" is on, an app (such as a video player) is holding the screen on, the screen is locked, the Omarchy screensaver toggle is off, or another screensaver is showing.
+While it runs, **V** changes the video mode (and remembers it) and **N** goes to the next level. Any other key, a click, scrolling or pointer movement ends it. It does not start by itself while "stay awake" is on, an app (such as a video player) is holding the screen on, the screen is locked, the Omarchy screensaver toggle is off, or another screensaver is showing.
 
 ## Remove
 
@@ -39,13 +39,13 @@ If you turned off Omarchy's own screensaver, set `idle.screensaver` back to a nu
 
 ## Dependencies, files and network
 
-- Omarchy 4.6 or later on x86-64, with SDL2 (`sdl2-compat`), `wayland`, `bash` and `jq`.
-- Writes `~/.config/snakebyte-saver/config` when you click **Save**. Reads `~/.config/omarchy/shell.json` and, if present, the settings of the Apple ][ Clock Screen Saver, and the high score of the desktop version of the game. It changes none of them.
+- Omarchy 4.6 or later on x86-64, with SDL2 (`sdl2-compat`), `wayland`, `libxkbcommon`, `bash` and `jq`.
+- Writes `~/.config/snakebyte-saver/config` when you click **Save** or press V. Reads `~/.config/omarchy/shell.json` and, if present, the settings of the Apple ][ Clock Screen Saver, and the high score of the desktop version of the game. It changes none of them.
 - Does not use the network.
 
 ## The included program
 
-`snakebyte-saver` is a compiled program that draws the game. Its source is `linux/saver.c` and `c/snakebyte.c` in [marian8090/snakebyte](https://github.com/marian8090/snakebyte), commit `03b8d14`. To build it yourself, run `make saver` there.
+`snakebyte-saver` is a compiled program that draws the game. Its source is `linux/saver.c` and `c/snakebyte.c` in [marian8090/snakebyte](https://github.com/marian8090/snakebyte), commit `d4a83ae`. To build it yourself, run `make saver` there.
 
 ## Credits
 

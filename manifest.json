@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.marian8090.snakebyte",
   "name": "Snake Byte Screen Saver",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "marian8090",
   "description": "The Apple II game Snake Byte plays itself as a screensaver, with its own idle timer and screen-off timer.",
   "kinds": ["service", "bar-widget"],

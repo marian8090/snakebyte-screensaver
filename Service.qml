@@ -5,7 +5,8 @@ import Quickshell.Wayland
 import "Config.js" as Config
 
 // Snake Byte Screen Saver: idle detection, start/stop, screen-off timer, settings and IPC.
-// The snakebyte-saver program shows the game and ends by itself on any input.
+// The snakebyte-saver program shows the game and ends by itself on any input but V (video mode)
+// and N (next level), which it reports.
 //   omarchy-shell snakebyte start | stop | settings | status
 Item {
   id: root
@@ -18,6 +19,8 @@ Item {
   readonly property bool active: saver.running
   property bool screenOff: false
   property bool startedByIdle: false
+  property bool testing: false
+  property real keyAt: 0               // when V or N was last pressed, in ms
   property string shellJson: ""
   property string clockConfig: ""
   readonly property int stockSeconds: Config.stockSeconds(shellJson)
@@ -27,6 +30,8 @@ Item {
     if (active) return
     activeCfg = testCfg || cfg
     startedByIdle = !!byIdle
+    testing = !!testCfg
+    keyAt = 0
     saver.command = Config.command(program, activeCfg)
     saver.running = true
   }
@@ -37,6 +42,23 @@ Item {
     saver.running = false
   }
 
+  function heard(line) {
+    var view = /^view=([0-3])$/.exec(line)
+    if (line === "key") {
+      keyAt = Date.now()
+      if (screenOff) stop("key while the screen was off")
+      else if (offTimer.running) offTimer.restart()
+    } else if (view) {                 // V: remember the video mode
+      if (testing || screenOff) return   // the key that wakes the screen does nothing else
+      var next = {}
+      for (var k in cfg) next[k] = cfg[k]
+      next.view = Number(view[1])
+      save(next)
+    } else {
+      console.log("snakebyte ended: " + line)
+    }
+  }
+
   function save(next) {
     cfg = next
     configFile.setText(Config.serialize(next))
@@ -44,7 +66,7 @@ Item {
 
   Process {
     id: saver
-    stdout: SplitParser { onRead: line => console.log("snakebyte ended: " + line) }
+    stdout: SplitParser { onRead: line => root.heard(line.trim()) }
     stderr: SplitParser { onRead: line => console.warn(line) }
     onExited: code => {
       if (root.screenOff) Quickshell.execDetached(["omarchy-system-wake"])
@@ -96,8 +118,13 @@ Item {
     respectInhibitors: true
     onIsIdleChanged: {
       if (isIdle) root.tryStart()
-      else if (root.active && root.startedByIdle && !grace.running) root.stop("activity")   // input the program never saw
+      else if (root.active && root.startedByIdle && !grace.running) activity.restart()
     }
+  }
+  Timer {   // input the program never saw, unless it reports V or N just before or after
+    id: activity
+    interval: 400
+    onTriggered: if (Date.now() - root.keyAt > 1500) root.stop("activity")
   }
   function tryStart() {
     if (!active && !gate.running) gate.running = true
@@ -124,6 +151,7 @@ Item {
 
   // ----- while running
   Timer {
+    id: offTimer
     interval: Math.max(1, root.activeCfg.off) * 60000
     running: root.active && root.activeCfg.off > 0
     onTriggered: {
