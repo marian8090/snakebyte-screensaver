@@ -10,6 +10,8 @@ The Apple II game Snake Byte plays itself as a screensaver for the Omarchy shell
 - Its own idle timer, plus an optional timer that switches the screen off (without locking)
 - Bar icon (click to start, right-click for settings) and a settings window
 
+There is also a [macOS version](mac/README.md). The rest of this page is about Omarchy.
+
 ## Install
 
 1. Add the plugin:
